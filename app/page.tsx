@@ -1,65 +1,142 @@
-import Image from "next/image";
+/* eslint-disable @typescript-eslint/no-explicit-any */
+"use client";
 
-export default function Home() {
+import { useState, useEffect } from "react";
+import ProductCard from "@/components/ProductCard";
+import ProductCardSkeleton from "@/components/ProductCardSkeleton";
+
+type Product = {
+  id: string;
+  name: string | null;
+};
+
+type ProductImage = {
+  id: string[];
+  image: string;
+};
+
+async function getProducts(): Promise<Product[]> {
+  const res = await fetch("https://www.giovankov.com/api/product.json", {
+    cache: "no-store",
+  });
+  const data = await res.json();
+  return data.data;
+}
+
+async function getProductImages(): Promise<ProductImage[]> {
+  const res = await fetch("https://www.giovankov.com/api/image.json", {
+    cache: "no-store",
+  });
+  const data = await res.json();
+  return data.data;
+}
+
+export default function HomePage() {
+  const [products, setProducts] = useState<Product[]>([]);
+  const [images, setImages] = useState<ProductImage[]>([]);
+  const [selectedImage, setSelectedImage] = useState<string | null>(null);
+  const [loading, setLoading] = useState(true);
+  const [loaded, setLoaded] = useState(false); // untuk fade-in
+
+  useEffect(() => {
+    async function fetchData() {
+      const prods = await getProducts();
+      const imgs = await getProductImages();
+      setProducts(prods);
+      setImages(imgs);
+      setLoading(false);
+
+      // fade-in section setelah mount
+      setTimeout(() => setLoaded(true), 100);
+    }
+
+    fetchData();
+  }, []);
+
+  const firstThree = products.slice(0, 3);
+
   return (
-    <div className="flex min-h-screen items-center justify-center bg-zinc-50 font-sans dark:bg-black">
-      <main className="flex min-h-screen w-full max-w-3xl flex-col items-center justify-between py-32 px-16 bg-white dark:bg-black sm:items-start">
-        <Image
-          className="dark:invert"
-          src="/next.svg"
-          alt="Next.js logo"
-          width={100}
-          height={20}
-          priority
-        />
-        <div className="flex flex-col items-center gap-6 text-center sm:items-start sm:text-left">
-          <h1 className="max-w-xs text-3xl font-semibold leading-10 tracking-tight text-black dark:text-zinc-50">
-            To get started, edit the page.tsx file.
+    <main>
+      {/* Hero */}
+      <section
+        className={`bg-blue-500 text-white py-20 px-6 md:px-20 transition-all duration-1000 ease-out
+        ${loaded ? "opacity-100 translate-y-0" : "opacity-0 -translate-y-10"}`}
+      >
+        <div className="max-w-4xl mx-auto text-center">
+          <h1 className="text-4xl md:text-5xl font-bold mb-4">
+            Selamat Datang di Multishop Nusantara
           </h1>
-          <p className="max-w-md text-lg leading-8 text-zinc-600 dark:text-zinc-400">
-            Looking for a starting point or more instructions? Head over to{" "}
-            <a
-              href="https://vercel.com/templates?framework=next.js&utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-              className="font-medium text-zinc-950 dark:text-zinc-50"
-            >
-              Templates
-            </a>{" "}
-            or the{" "}
-            <a
-              href="https://nextjs.org/learn?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-              className="font-medium text-zinc-950 dark:text-zinc-50"
-            >
-              Learning
-            </a>{" "}
-            center.
+          <p className="text-lg md:text-xl">
+            Platform belanja modern dengan berbagai kategori produk untuk
+            kebutuhan Anda.
           </p>
         </div>
-        <div className="flex flex-col gap-4 text-base font-medium sm:flex-row">
-          <a
-            className="flex h-12 w-full items-center justify-center gap-2 rounded-full bg-foreground px-5 text-background transition-colors hover:bg-[#383838] dark:hover:bg-[#ccc] md:w-[158px]"
-            href="https://vercel.com/new?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            <Image
-              className="dark:invert"
-              src="/vercel.svg"
-              alt="Vercel logomark"
-              width={16}
-              height={16}
-            />
-            Deploy Now
-          </a>
-          <a
-            className="flex h-12 w-full items-center justify-center rounded-full border border-solid border-black/[.08] px-5 transition-colors hover:border-transparent hover:bg-black/[.04] dark:border-white/[.145] dark:hover:bg-[#1a1a1a] md:w-[158px]"
-            href="https://nextjs.org/docs?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            Documentation
-          </a>
+      </section>
+
+      {/* Tentang Perusahaan */}
+      <section
+        className={`py-20 px-6 md:px-20 bg-white transition-all duration-1000 ease-out
+        ${loaded ? "opacity-100 translate-y-0" : "opacity-0 translate-y-10"}`}
+      >
+        <div className="max-w-5xl mx-auto text-center">
+          <h2 className="text-3xl font-bold mb-6 text-gray-800">
+            Tentang Perusahaan
+          </h2>
+          <p className="text-gray-700 text-lg md:text-xl">
+            Kami hadir sebagai perusahaan retail berbasis teknologi dengan
+            berbagai pilihan produk mulai dari elektronik, perabot rumah,
+            otomotif, hingga kebutuhan sehari-hari.
+          </p>
         </div>
-      </main>
-    </div>
+      </section>
+
+      {/* Produk */}
+      <section
+        className={`py-20 px-6 md:px-20 bg-gray-100 transition-all duration-1000 ease-out
+        ${loaded ? "opacity-100 translate-y-0" : "opacity-0 translate-y-10"}`}
+      >
+        <div className="max-w-5xl mx-auto text-center mb-12">
+          <h2 className="text-3xl font-bold text-gray-800">Produk Kami</h2>
+          <p className="text-gray-600 mt-2">
+            Berikut beberapa produk unggulan kami
+          </p>
+        </div>
+
+        <div className="grid gap-8 md:grid-cols-3 max-w-5xl mx-auto">
+          {loading
+            ? [...Array(3)].map((_, i) => <ProductCardSkeleton key={i} />)
+            : firstThree.map((product) => (
+                <ProductCard
+                  key={product.id}
+                  product={product}
+                  images={images}
+                  onSelect={(img) => setSelectedImage(img)}
+                />
+              ))}
+        </div>
+      </section>
+
+      {/* Modal preview */}
+      {selectedImage && (
+        <div
+          className="fixed inset-0 bg-black bg-opacity-50 flex justify-center items-center z-50"
+          onClick={() => setSelectedImage(null)}
+        >
+          <div className="relative w-11/12 md:w-1/2 h-96 md:h-[500px]">
+            <img
+              src={selectedImage}
+              alt="Preview"
+              className="rounded-lg object-contain w-full h-full"
+            />
+            <button
+              className="absolute top-3 right-3 text-white text-3xl font-bold"
+              onClick={() => setSelectedImage(null)}
+            >
+              ✕
+            </button>
+          </div>
+        </div>
+      )}
+    </main>
   );
 }
